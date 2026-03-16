@@ -1,0 +1,1941 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusLens</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Syne:wght@400..800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080C10;
+      --surface: #10151C;
+      --card: #161D26;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-accent: rgba(201, 168, 76, 0.3);
+      --gold: #C9A84C;
+      --gold-dim: #8A6E2A;
+      --red-alert: #E53E3E;
+      --green-ok: #38A169;
+      --amber: #D69E2E;
+      --text: #EDF2F7;
+      --text-dim: #718096;
+      --text-muted: #4A5568;
+      --maroon: #9B2335;
+      --maroon-light: #C53030;
+      --font-head: 'Syne', sans-serif;
+      --font-body: 'DM Sans', sans-serif;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      opacity: 0;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+      }
+    }
+
+    /* Typography */
+    h1,
+    h2,
+    h3,
+    h4 {
+      font-family: var(--font-head);
+    }
+
+    .text-gold {
+      color: var(--gold);
+    }
+
+    .text-dim {
+      color: var(--text-dim);
+    }
+
+    .text-muted {
+      color: var(--text-muted);
+    }
+
+    /* Layouts */
+    .app-container {
+      padding-bottom: 80px;
+      /* Space for nav bar */
+      min-height: 100vh;
+    }
+
+    .view {
+      display: none;
+      padding: 24px 20px;
+      animation: slideIn 0.2s ease forwards;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .header-title {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .header-subtitle {
+      font-size: 13px;
+      margin-top: 4px;
+      color: var(--text-dim);
+    }
+
+    .settings-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    /* Snap View */
+    .camera-zone {
+      background: var(--surface);
+      border: 2px dashed var(--gold-dim);
+      border-radius: var(--radius);
+      aspect-ratio: 4/3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 24px;
+      transition: all 0.3s;
+    }
+
+    .camera-zone.pulsing {
+      animation: pulseBorder 2s infinite;
+    }
+
+    @keyframes pulseBorder {
+      0% {
+        border-color: rgba(138, 110, 42, 0.3);
+      }
+
+      50% {
+        border-color: rgba(138, 110, 42, 1);
+      }
+
+      100% {
+        border-color: rgba(138, 110, 42, 0.3);
+      }
+    }
+
+    .camera-icon {
+      margin-bottom: 12px;
+      color: var(--gold);
+    }
+
+    .camera-zone img.preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    .location-selector {
+      margin-bottom: 24px;
+    }
+
+    .location-selector label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .select-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 16px;
+      appearance: none;
+      outline: none;
+    }
+
+    .select-input:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 52px;
+      background: linear-gradient(135deg, var(--maroon), var(--maroon-light));
+      color: var(--gold);
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-head);
+      font-size: 18px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(201, 168, 76, 0.3);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Result Card */
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+
+    .ai-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(201, 168, 76, 0.1);
+      color: var(--gold);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .result-card-thumb {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      margin-bottom: 16px;
+    }
+
+    .result-title {
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .badge.cat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .badge.sev-Low {
+      background: rgba(56, 161, 105, 0.15);
+      color: var(--green-ok);
+    }
+
+    .badge.sev-Medium {
+      background: rgba(214, 158, 46, 0.15);
+      color: var(--amber);
+    }
+
+    .badge.sev-High {
+      background: rgba(229, 62, 62, 0.15);
+      color: var(--red-alert);
+    }
+
+    .badge.sev-Critical {
+      background: var(--red-alert);
+      color: white;
+      animation: bgPulse 2s infinite;
+    }
+
+    @keyframes bgPulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.8;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .result-desc {
+      font-size: 14px;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+      line-height: 1.5;
+    }
+
+    .formal-complaint {
+      background: var(--surface);
+      border-left: 3px solid var(--gold);
+      padding: 12px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 13px;
+      font-style: italic;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .dept-assigned {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 20px;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .btn-gold-grad {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--gold), #f0d481);
+      color: #000;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-head);
+      font-weight: 700;
+      font-size: 16px;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+
+    .btn-link {
+      display: block;
+      width: 100%;
+      text-align: center;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    /* Complaints View */
+    .filters {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      white-space: nowrap;
+      padding: 6px 16px;
+      border-radius: 20px;
+      background: var(--surface);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .filter-pill.active {
+      background: rgba(201, 168, 76, 0.15);
+      color: var(--gold);
+      border-color: var(--gold);
+    }
+
+    .complaints-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .complaint-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.3s ease forwards backwards;
+    }
+
+    @keyframes fadeUp {
+      from {
+        transform: translateY(10px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .complaint-card.sev-Low {
+      border-left: 3px solid var(--green-ok);
+    }
+
+    .complaint-card.sev-Medium {
+      border-left: 3px solid var(--amber);
+    }
+
+    .complaint-card.sev-High {
+      border-left: 3px solid var(--red-alert);
+    }
+
+    .complaint-card.sev-Critical {
+      border-left: 3px solid #ED3833;
+    }
+
+    .cc-header {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .cc-thumb {
+      width: 60px;
+      height: 60px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+    }
+
+    .cc-info {
+      flex: 1;
+    }
+
+    .cc-ticket {
+      color: var(--gold);
+      font-family: monospace;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+
+    .cc-title {
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 6px;
+      line-height: 1.3;
+    }
+
+    .cc-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+
+    .status-Open {
+      background: rgba(229, 62, 62, 0.15);
+      color: var(--red-alert);
+    }
+
+    .status-Progress {
+      background: rgba(214, 158, 46, 0.15);
+      color: var(--amber);
+    }
+
+    .status-Resolved {
+      background: rgba(56, 161, 105, 0.15);
+      color: var(--green-ok);
+    }
+
+    .overdue-badge {
+      background: var(--red-alert);
+      color: white;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: bold;
+      margin-left: auto;
+      animation: shake 3s infinite;
+    }
+
+    @keyframes shake {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      10%,
+      30%,
+      50%,
+      70%,
+      90% {
+        transform: translateX(-2px);
+      }
+
+      20%,
+      40%,
+      60%,
+      80% {
+        transform: translateX(2px);
+      }
+    }
+
+    .escalated-badge {
+      margin-top: 8px;
+      background: rgba(214, 158, 46, 0.1);
+      color: var(--amber);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cc-expanded {
+      display: none;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .cc-expanded.open {
+      display: block;
+    }
+
+    .cc-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .cc-btn {
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      flex: 1;
+      text-align: center;
+    }
+
+    .cc-btn.action-resolve {
+      background: rgba(56, 161, 105, 0.15);
+      color: var(--green-ok);
+      border-color: rgba(56, 161, 105, 0.3);
+    }
+
+    .cc-btn.action-escalate {
+      background: rgba(229, 62, 62, 0.15);
+      color: var(--red-alert);
+      border-color: rgba(229, 62, 62, 0.3);
+    }
+
+    /* Map View */
+    .map-container {
+      height: 400px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    #map-element {
+      width: 100%;
+      height: 100%;
+    }
+
+    .hotspots-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hotspot-item {
+      display: flex;
+      justify-content: space-between;
+      background: var(--card);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      align-items: center;
+    }
+
+    /* Dashboard View */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-family: var(--font-head);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .stat-card.red .stat-value {
+      color: var(--red-alert);
+    }
+
+    .stat-card.green .stat-value {
+      color: var(--green-ok);
+    }
+
+    .dept-board {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .dept-row {
+      background: var(--card);
+      padding: 16px;
+      border-radius: var(--radius-sm);
+    }
+
+    .dept-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .dept-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .dept-badge {
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: bold;
+    }
+
+    .badge-crit {
+      background: rgba(229, 62, 62, 0.15);
+      color: var(--red-alert);
+    }
+
+    .badge-warn {
+      background: rgba(214, 158, 46, 0.15);
+      color: var(--amber);
+    }
+
+    .badge-good {
+      background: rgba(56, 161, 105, 0.15);
+      color: var(--green-ok);
+    }
+
+    .progress-bg {
+      height: 8px;
+      background: var(--surface);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0;
+      background: var(--gold);
+      border-radius: 4px;
+      transition: width 0.8s ease;
+    }
+
+    .pb-red {
+      background: var(--red-alert);
+    }
+
+    .pb-amber {
+      background: var(--amber);
+    }
+
+    .pb-green {
+      background: var(--green-ok);
+    }
+
+    .pb-blue {
+      background: #3182CE;
+    }
+
+    .overdue-section {
+      margin-bottom: 32px;
+      background: rgba(229, 62, 62, 0.05);
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(229, 62, 62, 0.2);
+    }
+
+    .overdue-section h3 {
+      color: var(--red-alert);
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .btn-outline {
+      width: 100%;
+      padding: 12px;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Nav Bar */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: rgba(8, 12, 16, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .nav-inner {
+      max-width: 480px;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 12px;
+      position: relative;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .nav-item svg {
+      width: 24px;
+      height: 24px;
+      fill: currentColor;
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+    }
+
+    .nav-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      width: 20px;
+      height: 3px;
+      background: var(--gold);
+      border-radius: 3px 3px 0 0;
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: -5px;
+      right: 20px;
+      width: 16px;
+      height: 16px;
+      background: var(--red-alert);
+      border-radius: 50%;
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: bold;
+      border: 2px solid var(--bg);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(5px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 90%;
+      max-width: 400px;
+      position: relative;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 24px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-family: var(--font-head);
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--gold);
+    }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 90%;
+      max-width: 400px;
+      point-events: none;
+    }
+
+    .toast {
+      background: var(--green-ok);
+      color: white;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      justify-content: space-between;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      animation: toastIn 0.3s ease forwards;
+    }
+
+    .toast.toast-error {
+      background: var(--red-alert);
+    }
+
+    @keyframes toastIn {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes toastOut {
+      to {
+        transform: translateY(-10px);
+        opacity: 0;
+      }
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+    }
+
+    .empty-state .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+
+    .report-text {
+      background: var(--card);
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-container">
+
+    <!-- === TAB 1: SNAP VIEW === -->
+    <div id="view-snap" class="view active">
+      <div class="header">
+        <div>
+          <div class="header-title">CampusLens</div>
+          <div class="header-subtitle">CU Lucknow · Point. Snap. Fixed.</div>
+        </div>
+        <button class="settings-btn" id="settings-btn" title="Settings">⚙️</button>
+      </div>
+
+      <div id="capture-section">
+        <div class="camera-zone pulsing" id="camera-zone">
+          <svg class="camera-icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor">
+            <path
+              d="M4 4h3l2-2h6l2 2h3a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zm8 13a5 5 0 100-10 5 5 0 000 10z" />
+          </svg>
+          <div style="font-weight: 600; font-size: 15px;">Tap to snap or upload photo</div>
+        </div>
+        <input type="file" id="file-input" class="file-input-hidden" accept="image/*" capture="environment">
+
+        <div class="location-selector">
+          <label>📍 Where is this problem?</label>
+          <select class="select-input" id="snap-location">
+            <option>Main Building (Block A)</option>
+            <option>Block B</option>
+            <option>Block C</option>
+            <option>Block D</option>
+            <option>Boys Hostel Block 1</option>
+            <option>Boys Hostel Block 2</option>
+            <option>Girls Hostel</option>
+            <option>Library</option>
+            <option>Canteen</option>
+            <option>Sports Complex</option>
+            <option>Parking Area</option>
+            <option>Main Gate</option>
+            <option>Admin Office</option>
+            <option>Lab Complex</option>
+            <option>Other</option>
+          </select>
+        </div>
+
+        <button class="btn-primary" id="btn-analyze" disabled>
+          <span>✨</span> Analyze with AI
+        </button>
+      </div>
+
+      <div id="result-section" style="display: none;">
+        <div class="result-card">
+          <div class="ai-badge">✨ AI Analyzed</div>
+          <img id="res-thumb" class="result-card-thumb" src="" alt="Issue">
+
+          <h2 class="result-title" id="res-title">Title</h2>
+          <div class="badge-row">
+            <span class="badge cat" id="res-cat">Category</span>
+            <span class="badge" id="res-sev">Severity</span>
+          </div>
+
+          <p class="result-desc" id="res-desc">Description of the problem goes here.</p>
+
+          <div class="formal-complaint" id="res-formal">"Formal text..."</div>
+
+          <div class="dept-assigned" id="res-dept">🏢 Assigned to: <strong>Department</strong></div>
+
+          <button class="btn-gold-grad" id="btn-file-complaint">✅ File This Complaint</button>
+          <a href="#" class="btn-link" id="btn-retake">🔄 Retake Photo</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- === TAB 2: COMPLAINTS VIEW === -->
+    <div id="view-complaints" class="view">
+      <div class="header" style="margin-bottom: 16px;">
+        <div class="header-title">All Complaints</div>
+        <div
+          style="background:var(--surface); border-radius:12px; padding:4px 10px; font-weight:600; font-size:14px; border:1px solid var(--border);"
+          id="complaint-count">0</div>
+      </div>
+
+      <div class="filters" id="complaint-filters"></div>
+
+      <div class="complaints-list" id="complaints-list-container"></div>
+    </div>
+
+    <!-- === TAB 3: MAP VIEW === -->
+    <div id="view-map" class="view">
+      <div class="header">
+        <div>
+          <div class="header-title">Campus Map</div>
+          <div class="header-subtitle" id="map-badge" style="color:var(--red-alert); font-weight:600;">🔴 0 active
+            issues</div>
+        </div>
+      </div>
+
+      <div class="map-container">
+        <div id="map-element"></div>
+      </div>
+
+      <h3 style="margin-bottom: 16px; font-family: var(--font-head); font-size:18px;">Problem Hotspots This Week</h3>
+      <div class="hotspots-list" id="hotspots-container"></div>
+    </div>
+
+    <!-- === TAB 4: DASHBOARD VIEW === -->
+    <div id="view-dashboard" class="view">
+      <div class="header">
+        <div class="header-title">Accountability Dashboard</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value" id="stat-tot">0</div>
+          <div class="stat-label">Total Complaints</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-value" id="stat-opn">0</div>
+          <div class="stat-label">Open Issues</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-value" id="stat-res">0</div>
+          <div class="stat-label">Resolved</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="stat-avg">N/A</div>
+          <div class="stat-label">Avg Resolution</div>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom:8px; font-family:var(--font-head); font-size:18px;">Department Performance</h3>
+      <p style="color:var(--text-dim); font-size:13px; margin-bottom:20px;">Lower = needs improvement</p>
+
+      <div class="dept-board" id="dept-scores"></div>
+
+      <div class="overdue-section" id="overdue-sec">
+        <h3>⚠️ <span id="overdue-count">0</span> complaints overdue</h3>
+        <p style="font-size:13px; color:var(--text-dim); margin-bottom:16px;">Issues open for >48 hours automatically
+          trigger escalations.</p>
+        <button class="btn-outline" id="btn-generate-report"
+          style="color:var(--red-alert); border-color:var(--red-alert);">Auto-generate HOD Report</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- === BOTTOM NAVIGATION BAR === -->
+  <nav class="bottom-nav">
+    <div class="nav-inner">
+      <button class="nav-item active" id="nav-snap">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M4 4h3l2-2h6l2 2h3a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zm8 13a5 5 0 100-10 5 5 0 000 10z" />
+        </svg>
+        Snap
+      </button>
+      <button class="nav-item" id="nav-complaints">
+        <div class="nav-badge" id="nav-badge-reports" style="display:none;">0</div>
+        <svg viewBox="0 0 24 24">
+          <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V5h14v14z" />
+          <path d="M7 12h10v2H7zm0-4h10v2H7z" />
+        </svg>
+        Reports
+      </button>
+      <button class="nav-item" id="nav-map">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z" />
+        </svg>
+        Map
+      </button>
+      <button class="nav-item" id="nav-dashboard">
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z" />
+        </svg>
+        Stats
+      </button>
+    </div>
+  </nav>
+
+  <!-- === MODALS === -->
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="modal-settings">
+    <div class="modal-card">
+      <button class="modal-close" id="settings-close">&times;</button>
+      <h2 class="modal-title text-gold">Settings</h2>
+      <div class="form-group">
+        <label>Student Name</label>
+        <input type="text" class="form-input" id="inp-name" placeholder="E.g. Rahul Kumar">
+      </div>
+      <div class="form-group">
+        <label>Roll Number</label>
+        <input type="text" class="form-input" id="inp-roll" placeholder="E.g. CUL2023001">
+      </div>
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label>Gemini API Key</label>
+        <input type="password" class="form-input" id="inp-gemini" placeholder="AI... (required)">
+        <div style="font-size:11px; margin-top:6px; color:var(--text-dim); text-align:right;">
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--gold);">Get free key
+            &rarr;</a>
+        </div>
+      </div>
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label>Google Maps API Key</label>
+        <input type="password" class="form-input" id="inp-maps" placeholder="AIza... (optional)">
+      </div>
+      <button class="btn-gold-grad" id="btn-save-settings">Save Settings</button>
+    </div>
+  </div>
+
+  <!-- Escalation Modal -->
+  <div class="modal-overlay" id="modal-escalation">
+    <div class="modal-card">
+      <button class="modal-close" id="esc-close">&times;</button>
+      <h2 class="modal-title" style="color:var(--red-alert);">Auto-Escalation</h2>
+      <p style="font-size:13px; color:var(--text-dim); margin-bottom:16px;">This complaint is severely overdue. An
+        escalation email has been drafted by AI.</p>
+      <div class="report-text" id="escalation-text">...</div>
+      <button class="btn-primary" id="btn-copy-esc">Copy Email</button>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div class="modal-overlay" id="modal-report">
+    <div class="modal-card">
+      <button class="modal-close" id="rep-close">&times;</button>
+      <h2 class="modal-title text-gold">Management Report</h2>
+      <div class="report-text" id="report-text">...</div>
+      <button class="btn-gold-grad" id="btn-copy-rep">Copy Report</button>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script>const APP_VERSION = '1.0';
+    const DB_KEY = 'campuslens_complaints';
+    const SETTINGS_KEY = 'campuslens_settings';
+
+    const LOCATION_COORDS = {
+      "Main Building (Block A)": { lat: 26.8106, lng: 81.0003 },
+      "Block B": { lat: 26.8108, lng: 81.0006 },
+      "Block C": { lat: 26.8104, lng: 81.0009 },
+      "Block D": { lat: 26.8102, lng: 81.0012 },
+      "Boys Hostel Block 1": { lat: 26.8112, lng: 81.0001 },
+      "Boys Hostel Block 2": { lat: 26.8114, lng: 81.0004 },
+      "Girls Hostel": { lat: 26.8116, lng: 80.9999 },
+      "Library": { lat: 26.8100, lng: 81.0007 },
+      "Canteen": { lat: 26.8109, lng: 81.0010 },
+      "Sports Complex": { lat: 26.8098, lng: 81.0015 },
+      "Parking Area": { lat: 26.8118, lng: 81.0008 },
+      "Main Gate": { lat: 26.8120, lng: 81.0005 },
+      "Admin Office": { lat: 26.8107, lng: 81.0002 },
+      "Lab Complex": { lat: 26.8103, lng: 81.0011 },
+      "Other": { lat: 26.8110, lng: 81.0006 }
+    };
+
+    let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+    let complaints = [];
+    let currentImageBase64 = null;
+    let currentAIResult = null;
+    let mapInstance = null;
+    let markers = [];
+
+    // DOM Elements
+    const views = {
+      snap: document.getElementById('view-snap'),
+      complaints: document.getElementById('view-complaints'),
+      map: document.getElementById('view-map'),
+      dashboard: document.getElementById('view-dashboard')
+    };
+
+    // Utils
+    const showToast = (msg, isError = false) => {
+      const c = document.getElementById('toast-container');
+      const t = document.createElement('div');
+      t.className = `toast ${isError ? 'toast-error' : ''}`;
+      t.innerText = msg;
+      c.appendChild(t);
+      setTimeout(() => {
+        t.style.animation = 'toastOut 0.3s forwards';
+        setTimeout(() => t.remove(), 300);
+      }, 3000);
+    };
+
+    const formatDate = (ms) => {
+      const diff = Date.now() - ms;
+      const hours = Math.floor(diff / 3600000);
+      const days = Math.floor(hours / 24);
+      if (hours < 1) return 'Just now';
+      if (hours < 24) return `${hours} hour${hours > 1 ? 's' : ''} ago`;
+      return `${days} day${days > 1 ? 's' : ''} ago`;
+    };
+
+    // Initialization
+    const init = () => {
+      loadData();
+      if (!settings.geminiKey || !settings.mapsKey) {
+        document.getElementById('modal-settings').classList.add('active');
+      }
+      setupListeners();
+      updateNavBadge();
+    };
+
+    const loadData = () => {
+      try {
+        const data = localStorage.getItem(DB_KEY);
+        if (data) complaints = JSON.parse(data);
+        else seedData();
+      } catch (e) {
+        seedData();
+      }
+    };
+
+    const seedData = () => {
+      const now = Date.now();
+      complaints = [
+        { id: "CUL-837491", title: "AC not working in classroom 204", category: "Electrical", severity: "High", department: "Maintenance", location: "Block C", status: "Open", formalComplaint: "Please resolve the AC cooling issue in class 204.", urgencyReason: "Students are feeling hot.", createdAt: now - (3 * 86400000), updatedAt: now, escalationLevel: 0, photo: "" },
+        { id: "CUL-281903", title: "WiFi dead in library reading hall", category: "IT & WiFi", severity: "Critical", department: "IT Department", location: "Library", status: "In Progress", formalComplaint: "Fix the wifi issue urgently.", urgencyReason: "Prevents research work.", createdAt: now - (2 * 86400000), updatedAt: now, escalationLevel: 0, photo: "" },
+        { id: "CUL-902381", title: "Washroom door broken", category: "Infrastructure", severity: "Medium", department: "Maintenance", location: "Block B", status: "Open", formalComplaint: "The men's washroom door needs replacement.", urgencyReason: "Privacy issue.", createdAt: now - (1 * 86400000), updatedAt: now, escalationLevel: 0, photo: "" },
+        { id: "CUL-456123", title: "Canteen food quality — stale items", category: "Hygiene", severity: "High", department: "Canteen Management", location: "Canteen", status: "Resolved", formalComplaint: "Inspect the food quality to avoid health risks.", urgencyReason: "Health hazard.", createdAt: now - (5 * 86400000), updatedAt: now - 86400000, escalationLevel: 0, photo: "" },
+        { id: "CUL-539012", title: "Projector not working — Room 301", category: "IT & WiFi", severity: "Medium", department: "IT Department", location: "Main Building (Block A)", status: "Open", formalComplaint: "Projector bulb is blown. Need replacement.", urgencyReason: "Cannot conduct lectures.", createdAt: now - (6 * 3600000), updatedAt: now, escalationLevel: 0, photo: "" }
+      ];
+      saveData();
+    };
+
+    const saveData = () => {
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(complaints));
+        updateNavBadge();
+      } catch (e) {
+        if (e.name === 'QuotaExceededError') showToast('Storage full!', true);
+      }
+    };
+
+    const updateNavBadge = () => {
+      const openCount = complaints.filter(c => c.status === 'Open').length;
+      const badge = document.getElementById('nav-badge-reports');
+      if (openCount > 0) {
+        badge.style.display = 'flex';
+        badge.innerText = openCount > 9 ? '9+' : openCount;
+      } else {
+        badge.style.display = 'none';
+      }
+    };
+
+    // Navigation
+    const switchTab = (tabId) => {
+      document.querySelectorAll('.nav-item').forEach(el => {
+        el.classList.toggle('active', el.id === `nav-${tabId}`);
+      });
+
+      Object.keys(views).forEach(key => {
+        views[key].classList.remove('active');
+      });
+
+      views[tabId].classList.add('active');
+
+      if (tabId === 'complaints') renderComplaints();
+      if (tabId === 'map') renderMap();
+      if (tabId === 'dashboard') renderDashboard();
+    };
+
+    // Setup Listeners
+    const setupListeners = () => {
+      // Nav clicks
+      ['snap', 'complaints', 'map', 'dashboard'].forEach(tab => {
+        document.getElementById(`nav-${tab}`).addEventListener('click', () => switchTab(tab));
+      });
+
+      // Camera Zone
+      const camZone = document.getElementById('camera-zone');
+      const fileInput = document.getElementById('file-input');
+
+      camZone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', handleFileSelect);
+
+      // Settings
+      document.getElementById('settings-btn').addEventListener('click', openSettings);
+      document.getElementById('settings-close').addEventListener('click', () => document.getElementById('modal-settings').classList.remove('active'));
+      document.getElementById('btn-save-settings').addEventListener('click', saveSettings);
+
+      // Snap Actions
+      document.getElementById('btn-analyze').addEventListener('click', analyzePhoto);
+      document.getElementById('btn-file-complaint').addEventListener('click', fileComplaint);
+      document.getElementById('btn-retake').addEventListener('click', resetCamera);
+
+      // Dashboard Action
+      document.getElementById('btn-generate-report')?.addEventListener('click', generateReport);
+    };
+
+    // Image Handling
+    const handleFileSelect = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          // Compress
+          const canvas = document.createElement('canvas');
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          currentImageBase64 = canvas.toDataURL('image/jpeg', 0.8);
+
+          const preview = document.createElement('img');
+          preview.src = currentImageBase64;
+          preview.className = 'preview';
+
+          const camZone = document.getElementById('camera-zone');
+          camZone.innerHTML = '';
+          camZone.appendChild(preview);
+          camZone.classList.remove('pulsing');
+
+          document.getElementById('btn-analyze').disabled = false;
+        };
+        img.src = event.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    // Gemini AI Call
+    const analyzePhoto = async () => {
+      if (!currentImageBase64) return;
+      if (!settings.geminiKey) {
+        showToast('Add your Gemini API key in Settings ⚙️', true);
+        openSettings();
+        return;
+      }
+
+      const btn = document.getElementById('btn-analyze');
+      const originalHtml = btn.innerHTML;
+      btn.innerHTML = `<div class="spinner"></div> AI is analyzing your photo...`;
+      btn.disabled = true;
+
+      try {
+        const base64Data = currentImageBase64.split(',')[1];
+        const prompt = `You are an AI complaint analyzer for Chandigarh University Lucknow Campus. Analyze this photo and respond ONLY in this exact JSON format, no markdown, no explanation:
+{
+  "problemDetected": true or false,
+  "title": "Short problem title (max 8 words)",
+  "description": "Clear description of what is wrong (2-3 sentences)",
+  "category": "category here from [Infrastructure, Electrical, Plumbing, Hygiene, IT & WiFi, Furniture, Safety Hazard, Canteen, Other]",
+  "severity": "severity from [Low, Medium, High, Critical]",
+  "department": "department from [Maintenance, Hostel Admin, IT Department, Admin Office, Estate Office, Canteen Management]",
+  "formalComplaint": "A formal complaint letter paragraph addressed to the concerned authority (4-5 sentences, professional language)",
+  "urgencyReason": "Why this needs to be fixed urgently (1 sentence)"
+}`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${settings.geminiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{
+              parts: [
+                { text: prompt },
+                { inline_data: { mime_type: "image/jpeg", data: base64Data } }
+              ]
+            }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 1024 }
+          })
+        });
+
+        if (!res.ok) throw new Error('API failed');
+        const data = await res.json();
+        let text = data.candidates[0].content.parts[0].text;
+        text = text.replace(/```json/g, '').replace(/```/g, '').trim();
+
+        currentAIResult = JSON.parse(text);
+        if (currentAIResult.problemDetected === false) {
+          showToast('No problem detected in photo. Please retake if necessary.', true);
+          btn.innerHTML = originalHtml;
+          btn.disabled = false;
+          return;
+        }
+
+        showResultCard();
+
+      } catch (e) {
+        console.error(e);
+        showToast('AI couldn\'t analyze this image clearly. Try a clearer photo.', true);
+        btn.innerHTML = originalHtml;
+        btn.disabled = false;
+      }
+    };
+
+    const showResultCard = () => {
+      document.getElementById('capture-section').style.display = 'none';
+      const rc = document.getElementById('result-section');
+      rc.style.display = 'block';
+
+      const r = currentAIResult;
+      document.getElementById('res-thumb').src = currentImageBase64;
+      document.getElementById('res-title').innerText = r.title;
+      document.getElementById('res-cat').innerText = r.category;
+
+      const sevEl = document.getElementById('res-sev');
+      sevEl.className = `badge sev-${r.severity}`;
+      sevEl.innerText = r.severity;
+
+      document.getElementById('res-desc').innerText = r.description;
+      document.getElementById('res-formal').innerText = r.formalComplaint;
+      document.getElementById('res-dept').innerHTML = `🏢 Assigned to: <strong>${r.department}</strong>`;
+    };
+
+    const fileComplaint = () => {
+      const loc = document.getElementById('snap-location').value;
+      const idStr = "CUL-" + Math.floor(100000 + Math.random() * 900000);
+
+      const newC = {
+        ...currentAIResult,
+        id: idStr,
+        location: loc,
+        photo: currentImageBase64,
+        status: "Open",
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        escalationLevel: 0
+      };
+
+      complaints.unshift(newC);
+      saveData();
+
+      showToast(`Complaint #${idStr} filed! Department notified.`);
+      resetCamera();
+
+      // Optionally auto-switch to complaints tab
+      // switchTab('complaints');
+    };
+
+    const resetCamera = () => {
+      currentImageBase64 = null;
+      currentAIResult = null;
+
+      const camZone = document.getElementById('camera-zone');
+      camZone.innerHTML = `
+    <svg class="camera-icon" width="32" height="32" viewBox="0 0 24 24"><path d="M4 4h3l2-2h6l2 2h3a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zm8 13a5 5 0 100-10 5 5 0 000 10z"/></svg>
+    <div style="font-weight: 600; font-size: 15px;">Tap to snap or upload photo</div>
+  `;
+      camZone.classList.add('pulsing');
+
+      document.getElementById('btn-analyze').innerHTML = `<span>✨</span> Analyze with AI`;
+      document.getElementById('btn-analyze').disabled = true;
+      document.getElementById('file-input').value = "";
+
+      document.getElementById('capture-section').style.display = 'block';
+      document.getElementById('result-section').style.display = 'none';
+    };
+
+    // Complaints Rendering
+    let currentFilter = 'All';
+    const renderFilters = () => {
+      const c = document.getElementById('complaint-filters');
+      c.innerHTML = '';
+      ['All', 'Open', 'In Progress', 'Resolved', 'Critical'].forEach(f => {
+        const el = document.createElement('div');
+        el.className = `filter-pill ${currentFilter === f ? 'active' : ''}`;
+        el.innerText = f;
+        el.onclick = () => { currentFilter = f; renderComplaints(); renderFilters(); };
+        c.appendChild(el);
+      });
+    };
+
+    const renderComplaints = () => {
+      renderFilters();
+      const cEl = document.getElementById('complaints-list-container');
+      document.getElementById('complaint-count').innerText = complaints.length;
+
+      let filtered = complaints;
+      if (currentFilter !== 'All') {
+        if (currentFilter === 'Critical') filtered = complaints.filter(c => c.severity === 'Critical');
+        else filtered = complaints.filter(c => c.status === currentFilter);
+      }
+
+      if (filtered.length === 0) {
+        cEl.innerHTML = `
+      <div class="empty-state">
+        <div class="icon">✨</div>
+        <p>No complaints here.</p>
+      </div>`;
+        return;
+      }
+
+      cEl.innerHTML = '';
+      filtered.forEach(c => {
+        const isOverdue = c.status === 'Open' && (Date.now() - c.createdAt > 172800000); // 48h
+
+        const div = document.createElement('div');
+        div.className = `complaint-card sev-${c.severity}`;
+        div.innerHTML = `
+      <div class="cc-header">
+        ${c.photo ? `<img src="${c.photo}" class="cc-thumb">` : `<div class="cc-thumb" style="background:#2d3748; display:flex; align-items:center; justify-content:center;">📷</div>`}
+        <div class="cc-info">
+          <div style="display:flex; justify-content:space-between">
+            <div class="cc-ticket">${c.id}</div>
+            ${isOverdue ? `<div class="overdue-badge">⚠️ Overdue</div>` : ''}
+          </div>
+          <div class="cc-title">${c.title}</div>
+          <div class="cc-meta">
+            <span class="status-badge status-${c.status.replace(' ', '')}">${c.status}</span>
+            <span>·</span> <span>📍 ${c.location}</span> <span>·</span> <span>${formatDate(c.createdAt)}</span>
+          </div>
+          ${c.escalationLevel > 0 ? `<div class="escalated-badge">⚠️ Escalated to Level ${c.escalationLevel}</div>` : ''}
+        </div>
+      </div>
+      <div class="cc-expanded" id="exp-${c.id}">
+        <div style="font-size:13px; color:var(--text-dim); margin-bottom:12px;"><strong>Desc:</strong> ${c.description}</div>
+        <div class="formal-complaint" style="font-size:12px; margin-bottom:0;">${c.formalComplaint}</div>
+        <div class="cc-actions">
+          ${c.status !== 'In Progress' && c.status !== 'Resolved' ? `<button class="cc-btn" onclick="updateStatus('${c.id}', 'In Progress')">Mark In Progress</button>` : ''}
+          ${c.status !== 'Resolved' ? `<button class="cc-btn action-resolve" onclick="updateStatus('${c.id}', 'Resolved')">Mark Resolved ✅</button>` : ''}
+          ${isOverdue && c.status === 'Open' && c.escalationLevel < 3 ? `<button class="cc-btn action-escalate" onclick="triggerEscalation('${c.id}')">🔺 Escalate Now</button>` : ''}
+        </div>
+      </div>
+    `;
+        div.onclick = (e) => {
+          if (e.target.tagName === 'BUTTON') return;
+          document.getElementById(`exp-${c.id}`).classList.toggle('open');
+        };
+        cEl.appendChild(div);
+      });
+    };
+
+    window.updateStatus = (id, st) => {
+      const c = complaints.find(x => x.id === id);
+      if (c) {
+        c.status = st;
+        c.updatedAt = Date.now();
+        saveData();
+        renderComplaints();
+        if (st === 'Resolved') showToast(`Complaint ${id} resolved!`);
+      }
+    };
+
+    window.triggerEscalation = async (id) => {
+      const c = complaints.find(x => x.id === id);
+      if (!c) return;
+      if (!settings.geminiKey) { showToast('Needs API Key', true); return; }
+
+      const m = document.getElementById('modal-escalation');
+      const txt = document.getElementById('escalation-text');
+      txt.innerText = "Generating email...";
+      m.classList.add('active');
+
+      try {
+        const ageHours = Math.floor((Date.now() - c.createdAt) / 3600000);
+        const p = `Generate a professional escalation email subject and body for this unresolved complaint: "${c.title}", "${c.description}", filed ${ageHours} hours ago, department: ${c.department}. Keep it firm but professional. Format: SUBJECT: ... BODY: ...`;
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${settings.geminiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: p }] }] })
+        });
+        const data = await res.json();
+        txt.innerText = data.candidates[0].content.parts[0].text;
+
+        // Increment level
+        c.escalationLevel = c.escalationLevel + 1;
+        saveData();
+        renderComplaints();
+
+        document.getElementById('btn-copy-esc').onclick = () => {
+          navigator.clipboard.writeText(txt.innerText);
+          showToast('Copied to clipboard');
+          m.classList.remove('active');
+        };
+        document.getElementById('esc-close').onclick = () => m.classList.remove('active');
+
+      } catch (e) {
+        txt.innerText = "Failed to generate text. You may draft your own email.";
+      }
+    };
+
+
+    // Settings
+    const openSettings = () => {
+      document.getElementById('inp-name').value = settings.name || '';
+      document.getElementById('inp-roll').value = settings.roll || '';
+      document.getElementById('inp-gemini').value = settings.geminiKey || '';
+      document.getElementById('inp-maps').value = settings.mapsKey || '';
+      document.getElementById('modal-settings').classList.add('active');
+    };
+    const saveSettings = () => {
+      const oldMapsKey = settings.mapsKey;
+      settings = {
+        name: document.getElementById('inp-name').value,
+        roll: document.getElementById('inp-roll').value,
+        geminiKey: document.getElementById('inp-gemini').value,
+        mapsKey: document.getElementById('inp-maps').value
+      };
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      document.getElementById('modal-settings').classList.remove('active');
+      showToast('Settings saved!');
+
+      if (settings.mapsKey && settings.mapsKey !== oldMapsKey) {
+        // Reload maps API script implicitly by refreshing page or handled nicely (here simpler to suggest refresh if complex, but we'll try to load)
+        window.location.reload();
+      }
+    };
+
+    // MAP logic
+    let gmapsLoaded = false;
+    const renderMap = () => {
+      document.getElementById('map-badge').innerText = `${complaints.filter(c => c.status !== 'Resolved').length} active issues`;
+      if (!settings.mapsKey) {
+        document.getElementById('map-element').innerHTML = `<div class="empty-state">No Maps API Key set. Cannot load map.</div>`;
+        renderHotspots();
+        return;
+      }
+
+      if (!gmapsLoaded) {
+        const s = document.createElement('script');
+        s.src = `https://maps.googleapis.com/maps/api/js?key=${settings.mapsKey}&callback=initMap`;
+        s.async = true;
+        s.defer = true;
+        window.initMap = initGoogleMap;
+        document.head.appendChild(s);
+      } else {
+        updateMarkers();
+      }
+      renderHotspots();
+    };
+
+    window.initGoogleMap = () => {
+      gmapsLoaded = true;
+      mapInstance = new google.maps.Map(document.getElementById("map-element"), {
+        center: { lat: 26.8106, lng: 81.0003 },
+        zoom: 17,
+        mapTypeId: "roadmap",
+        styles: [
+          { elementType: "geometry", stylers: [{ color: "#242f3e" }] },
+          { elementType: "labels.text.stroke", stylers: [{ color: "#242f3e" }] },
+          { elementType: "labels.text.fill", stylers: [{ color: "#746855" }] },
+          { featureType: "road", elementType: "geometry", stylers: [{ color: "#38414e" }] }
+        ],
+        disableDefaultUI: true
+      });
+      updateMarkers();
+    };
+
+    const updateMarkers = () => {
+      if (!mapInstance) return;
+      markers.forEach(m => m.setMap(null));
+      markers = [];
+
+      const infoWindow = new google.maps.InfoWindow();
+
+      complaints.forEach(c => {
+        const coords = LOCATION_COORDS[c.location];
+        if (coords) {
+          // slight jitter to avoid exact overlap if multiple
+          const offsetLat = coords.lat + (Math.random() - 0.5) * 0.0001;
+          const offsetLng = coords.lng + (Math.random() - 0.5) * 0.0001;
+
+          let color = c.status === 'Resolved' ? '#38A169' : (c.severity === 'Critical' || c.severity === 'High' ? '#E53E3E' : '#D69E2E');
+
+          const marker = new google.maps.Marker({
+            position: { lat: offsetLat, lng: offsetLng },
+            map: mapInstance,
+            title: c.title,
+            icon: {
+              path: google.maps.SymbolPath.CIRCLE,
+              fillColor: color,
+              fillOpacity: 1,
+              strokeWeight: 2,
+              strokeColor: '#ffffff',
+              scale: 8
+            }
+          });
+
+          marker.addListener("click", () => {
+            infoWindow.setContent(`<div style="color:#000; font-family:'DM Sans'; padding:5px;">
+        <strong style="display:block;margin-bottom:4px">${c.title}</strong>
+        <span style="font-size:12px;color:#666">${c.status} · ${c.severity}</span>
+        </div>`);
+            infoWindow.open(mapInstance, marker);
+          });
+          markers.push(marker);
+        }
+      });
+    };
+
+    const renderHotspots = () => {
+      const counts = {};
+      complaints.forEach(c => {
+        counts[c.location] = (counts[c.location] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+      const el = document.getElementById('hotspots-container');
+      el.innerHTML = '';
+      if (sorted.length === 0) el.innerHTML = '<div style="color:var(--text-dim);font-size:14px">No data yet.</div>';
+      else {
+        sorted.forEach(s => {
+          el.innerHTML += `<div class="hotspot-item"><span>📍 ${s[0]}</span> <strong>${s[1]} issues</strong></div>`;
+        });
+      }
+    };
+
+    // Dashboard
+    const renderDashboard = () => {
+      const tot = complaints.length;
+      const opn = complaints.filter(c => c.status === 'Open').length;
+      const res = complaints.filter(c => c.status === 'Resolved').length;
+
+      let avgText = "N/A";
+      if (res > 0) {
+        const resolvedC = complaints.filter(c => c.status === 'Resolved');
+        let totalTime = 0;
+        resolvedC.forEach(c => { totalTime += (c.updatedAt - c.createdAt); });
+        const avgMs = totalTime / res;
+        avgText = Math.ceil(avgMs / 3600000) + "h";
+      }
+
+      document.getElementById('stat-tot').innerText = tot;
+      document.getElementById('stat-opn').innerText = opn;
+      document.getElementById('stat-res').innerText = res;
+      document.getElementById('stat-avg').innerText = avgText;
+
+      // Department Scores
+      const depts = ["Maintenance", "Hostel Admin", "IT Department", "Admin Office", "Estate Office", "Canteen Management"];
+      const dCont = document.getElementById('dept-scores');
+      dCont.innerHTML = '';
+
+      depts.forEach(d => {
+        const depIssues = complaints.filter(c => c.department === d);
+        if (depIssues.length === 0) return;
+
+        const depRes = depIssues.filter(c => c.status === 'Resolved').length;
+        let pct = Math.round((depRes / depIssues.length) * 100);
+
+        let colorClass = "pb-green";
+        let badgeHtml = `<span class="dept-badge badge-good">Excellent</span>`;
+        if (pct < 31) { colorClass = "pb-red"; badgeHtml = `<span class="dept-badge badge-crit">Critical</span>`; }
+        else if (pct < 61) { colorClass = "pb-amber"; badgeHtml = `<span class="dept-badge badge-warn">Needs Work</span>`; }
+        else if (pct < 86) { colorClass = "pb-blue"; badgeHtml = `<span class="dept-badge badge-good">Improving</span>`; }
+
+        setTimeout(() => {
+          const bEl = document.getElementById(`pb-${d.replace(/\s+/g, '-')}`);
+          if (bEl) bEl.style.width = pct + "%";
+        }, 100); // Trigger animation after render
+
+        dCont.innerHTML += `
+      <div class="dept-row">
+        <div class="dept-header">
+          <span class="dept-name">${d}</span>
+          <div style="display:flex;gap:12px;align-items:center">
+            ${badgeHtml}
+            <strong style="font-family:var(--font-head);font-size:16px">${pct}%</strong>
+          </div>
+        </div>
+        <div class="progress-bg">
+          <div class="progress-bar ${colorClass}" id="pb-${d.replace(/\s+/g, '-')}"></div>
+        </div>
+      </div>
+    `;
+      });
+
+      // Overdue
+      const overdueCount = complaints.filter(c => c.status === 'Open' && (Date.now() - c.createdAt > 172800000)).length;
+      document.getElementById('overdue-count').innerText = overdueCount;
+    };
+
+    // Generate AI Report
+    const generateReport = async () => {
+      if (!settings.geminiKey) { showToast('Needs API Key', true); return; }
+
+      const m = document.getElementById('modal-report');
+      const txt = document.getElementById('report-text');
+      txt.innerText = "Generating comprehensive report...";
+      m.classList.add('active');
+
+      try {
+        const tot = complaints.length;
+        const opn = complaints.filter(c => c.status === 'Open').length;
+        const res = complaints.filter(c => c.status === 'Resolved').length;
+        const overdueCount = complaints.filter(c => c.status === 'Open' && (Date.now() - c.createdAt > 172800000)).length;
+
+        const cats = [...new Set(complaints.map(c => c.category))].slice(0, 3).join(", ");
+
+        const p = `Generate a 3-paragraph accountability report for Chandigarh University Lucknow management. Data: ${tot} total complaints filed, ${opn} open, ${res} resolved, ${overdueCount} overdue > 48hrs. Top issue categories: ${cats}. Write formally and urgently.`;
+
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${settings.geminiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: p }] }] })
+        });
+        const data = await response.json();
+        txt.innerText = data.candidates[0].content.parts[0].text;
+
+        document.getElementById('btn-copy-rep').onclick = () => {
+          navigator.clipboard.writeText(txt.innerText);
+          showToast('Copied to clipboard');
+        };
+        document.getElementById('rep-close').onclick = () => m.classList.remove('active');
+
+      } catch (e) {
+        txt.innerText = "Failed to generate AI report. Check network or API key.";
+      }
+    };
+
+    window.onload = init;
+  </script>
+</body>
+
+</html>
